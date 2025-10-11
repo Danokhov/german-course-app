@@ -16,7 +16,27 @@
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
-    <script src="main.js"></script>
-     ``.
-</body>
-</html>
+
+    <script>
+      // ▼▼▼ ВСТАВЬТЕ СЮДА ВАШИ ПУБЛИЧНЫЕ КЛЮЧИ ИЗ FIREBASE ▼▼▼
+      // Эти ключи безопасны для размещения в коде
+      const firebaseConfig = {
+        apiKey: "AIzaSyCy2yssfY8BSzS2S88Fa0lH-PwAwWb7A_o",
+         authDomain: "mnemo-deu.firebaseapp.com",
+        projectId: "mnemo-deu",
+        storageBucket: "mnemo-deu.firebasestorage.app",
+        messagingSenderId: "619445160765",
+        appId: "1:619445160765:web:74191d562884f18e3a5354",
+        measurementId: "G-KTF2HYEH29"
+      };
+      // ▲▲▲ КОНЕЦ СЕКЦИИ С КЛЮЧАМИ ▲▲▲
+
+      // Инициализация Firebase
+      firebase.initializeApp(firebaseConfig);
+
+      // ▼▼▼ ГЛАВНОЕ ИЗМЕНЕНИЕ ЗДЕСЬ ▼▼▼
+      // Создаем подключение к базе и "кладём его на стол" (в window),
+      // чтобы main.js мог его найти.
+      window.db = firebase.firestore(); 
+      // ▲▲▲ КОНЕЦ ГЛАВНОГО ИЗМЕНЕНИЯ ▲▲▲
+    </script>
