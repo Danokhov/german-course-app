@@ -1,94 +1,85 @@
-// Ждем, пока API Telegram Mini App будет полностью готово к работе
-Telegram.WebApp.ready();
+// --- ЗАПУСК НАШЕГО ПРИЛОЖЕНИЯ С "ЛОВУШКОЙ ДЛЯ ОШИБОК" ---
+try {
+    // Ждем, пока API Telegram Mini App будет полностью готово к работе
+    Telegram.WebApp.ready();
 
-// --- ГЛАВНАЯ ЛОГИКА ЗАПУСКА КУРСА ---
-function startCourse() {
-    if (!Telegram.WebApp.initDataUnsafe || !Telegram.WebApp.initDataUnsafe.user) {
-        console.log("Запущено не в Telegram, показываем пустую заглушку");
-        drawCourseMenu(0); // Показываем все модули заблокированными
-        return;
-    }
-
-    const userId = Telegram.WebApp.initDataUnsafe.user.id.toString();
-    const userDocRef = db.collection("users").doc(userId);
-
-    userDocRef.get().then((doc) => {
-        let unlockedModule = 0; // По умолчанию всё заблокировано
-
-        if (doc.exists && doc.data().unlocked_module) {
-            // Если пользователь есть в базе, берем его реальный прогресс
-            unlockedModule = doc.data().unlocked_module;
-        } else {
-            // Если пользователя нет, создаем ему запись с нулевым прогрессом
-            userDocRef.set({ unlocked_module: 0 });
+    // --- ГЛАВНАЯ ЛОГИКА ЗАПУСКА КУРСА ---
+    function startCourse() {
+        if (!Telegram.WebApp.initDataUnsafe || !Telegram.WebApp.initDataUnsafe.user) {
+            console.log("Запущено не в Telegram, показываем пустую заглушку");
+            document.getElementById('app').innerHTML = '<h1>Тестовый режим (браузер)</h1>';
+            drawCourseMenu(2); // Показываем 2 открытых модуля для теста в браузере
+            return;
         }
 
-        // Рисуем меню на основе актуальных данных
-        drawCourseMenu(unlockedModule);
+        const userId = Telegram.WebApp.initDataUnsafe.user.id.toString();
+        const userDocRef = db.collection("users").doc(userId);
 
-    }).catch((error) => {
-        console.error("Ошибка Firestore: ", error);
-        document.getElementById('app').innerText = 'Ошибка загрузки прогресса.';
-    });
-}
+        userDocRef.get().then((doc) => {
+            let unlockedModule = 0; // По умолчанию всё заблокировано
 
-/**
- * Рисует меню модулей в контейнере #menu-container
- * @param {number} unlockedModule - Номер последнего доступного модуля.
- */
-function drawCourseMenu(unlockedModule) {
-    const menuContainer = document.getElementById('menu-container');
-    if (!menuContainer) return;
-    menuContainer.innerHTML = '';
+            if (doc.exists && doc.data().unlocked_module) {
+                unlockedModule = doc.data().unlocked_module;
+            } else {
+                userDocRef.set({ unlocked_module: 0 });
+            }
 
-    for (let i = 1; i <= 11; i++) {
-        const button = document.createElement('button');
-        button.innerText = `Модуль ${i}`;
+            drawCourseMenu(unlockedModule);
 
-        if (i <= unlockedModule) {
-            button.disabled = false;
-            button.onclick = () => openModule(i);
-        } else {
-            button.disabled = true;
-            button.innerText += " 🔒";
-        }
-        menuContainer.appendChild(button);
+        }).catch((error) => {
+            // Если ошибка в Firestore, выводим её на экран
+            document.getElementById('app').innerText = 'Ошибка Firestore: ' + error.message;
+        });
     }
-}
 
-/**
- * Открывает экран с упражнениями для выбранного модуля.
- * @param {number} moduleNumber - Номер модуля для открытия.
- */
-function openModule(moduleNumber) {
-    const appContainer = document.getElementById('app');
-    appContainer.innerHTML = `<h1>Упражнения: Модуль ${moduleNumber}</h1>`; // Очищаем и ставим заголовок
+    // ... (остальные функции остаются без изменений) ...
 
-    // TODO: Здесь будет логика отображения ваших реальных упражнений
+    function drawCourseMenu(unlockedModule) {
+        const menuContainer = document.getElementById('menu-container');
+        if (!menuContainer) return;
+        menuContainer.innerHTML = '';
 
-    const completeButton = document.createElement('button');
-    completeButton.innerText = 'Я всё сделал, завершить модуль!';
-    completeButton.onclick = () => completeModule(moduleNumber);
+        for (let i = 1; i <= 11; i++) {
+            const button = document.createElement('button');
+            button.innerText = `Модуль ${i}`;
 
-    appContainer.appendChild(completeButton);
-}
+            if (i <= unlockedModule) {
+                button.disabled = false;
+                button.onclick = () => openModule(i);
+            } else {
+                button.disabled = true;
+                button.innerText += " 🔒";
+            }
+            menuContainer.appendChild(button);
+        }
+    }
 
-/**
- * Сообщает пользователю о завершении модуля и просит вернуться в бота.
- * @param {number} completedModuleNumber - Номер модуля, который был пройден.
- */
-function completeModule(completedModuleNumber) {
-    alert(`Отлично! Упражнения для Модуля ${completedModuleNumber} пройдены. Возвращайтесь в чат-бот за новыми уроками!`);
-    Telegram.WebApp.close();
-}
+    function openModule(moduleNumber) {
+        const appContainer = document.getElementById('app');
+        appContainer.innerHTML = `<h1>Упражнения: Модуль ${moduleNumber}</h1>`;
 
+        const completeButton = document.createElement('button');
+        completeButton.innerText = 'Я всё сделал, завершить модуль!';
+        completeButton.onclick = () => completeModule(moduleNumber);
 
-// --- ЗАПУСК НАШЕГО ПРИЛОЖЕНИЯ ---
-// Вызываем главную функцию, когда страница полностью загрузилась
-// и Firebase готов к работе (переменная db определена)
-if (window.db) {
+        appContainer.appendChild(completeButton);
+    }
+
+    function completeModule(completedModuleNumber) {
+        alert(`Отлично! Упражнения для Модуля ${completedModuleNumber} пройдены. Возвращайтесь в чат-бот за новыми уроками!`);
+        Telegram.WebApp.close();
+    }
+
+    // Вызываем главную функцию
     startCourse();
-} else {
-    // Если Firebase не успел загрузиться, ждем события window.onload
-    window.onload = startCourse;
+
+} catch (error) {
+    // ▼▼▼ ЭТО И ЕСТЬ НАША "ЛОВУШКА" ▼▼▼
+    // Если что-то сломалось, мы не покажем белый экран,
+    // а выведем текст ошибки прямо на страницу.
+    document.body.innerHTML = '<div style="font-family: monospace; padding: 20px;">' +
+                              '<h1>Произошла ошибка:</h1>' +
+                              '<p><strong>Сообщение:</strong> ' + error.message + '</p>' +
+                              '<p><strong>Стек:</strong> ' + (error.stack || 'Нет стека') + '</p>' +
+                              '</div>';
 }
