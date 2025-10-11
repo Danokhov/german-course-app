@@ -1,11 +1,12 @@
 const admin = require("firebase-admin");
 
-// ▼▼▼ ВАША СЕКЦИЯ С КЛЮЧАМИ ОСТАЁТСЯ БЕЗ ИЗМЕНЕНИЙ ▼▼▼
-const serviceAccount = {
-  // ... здесь ваши ключи, не трогайте их ...
-};
+// ▼▼▼ НАЧАЛО СЕКЦИИ С КЛЮЧАМИ ▼▼▼
+// Ваши ключи уже вставлены сюда
+const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 // ▲▲▲ КОНЕЦ СЕКЦИИ С КЛЮЧАМИ ▲▲▲
 
+
+// Инициализируем подключение к Firebase
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount)
@@ -13,19 +14,22 @@ if (!admin.apps.length) {
 }
 const db = admin.firestore();
 
-// Основная логика функции
+
+// Основная логика функции для Netlify
 exports.handler = async function(event) {
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, body: 'Method Not Allowed' };
+  }
+
   try {
-    // ▼▼▼ ИЗМЕНЕНИЕ ЗДЕСЬ ▼▼▼
-    // Получаем данные не из "тела", а из параметров URL
-    const userId = event.queryStringParameters.userId;
-    const moduleToUnlock = event.queryStringParameters.moduleToUnlock;
-    // ▲▲▲ КОНЕЦ ИЗМЕНЕНИЯ ▲▲▲
+    const body = JSON.parse(event.body);
+    const userId = body.userId;
+    const moduleToUnlock = body.moduleToUnlock;
 
     if (!userId || !moduleToUnlock) {
-      return { statusCode: 400, body: "Ошибка: userId или moduleToUnlock не переданы в URL." };
+      return { statusCode: 400, body: "Ошибка: userId или moduleToUnlock не переданы." };
     }
-
+    
     await db.collection("users").doc(String(userId)).set({
         unlocked_module: Number(moduleToUnlock)
     }, { merge: true });

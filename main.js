@@ -100,14 +100,17 @@ function openModule(moduleNumber) {
  * Сохраняет прогресс пользователя после завершения модуля.
  * @param {number} completedModuleNumber - Номер модуля, который был пройден.
  */
+/**
+ * Сообщает пользователю о завершении модуля и просит вернуться в бота.
+ * @param {number} completedModuleNumber - Номер модуля, который был пройден.
+ */
 function completeModule(completedModuleNumber) {
-    // Эта функция будет работать только внутри Telegram
-    if (!Telegram.WebApp.initDataUnsafe || !Telegram.WebApp.initDataUnsafe.user) {
-        alert("Прогресс сохраняется только при запуске через Telegram.");
-        // Возвращаемся к главному меню
-        window.location.reload(); 
-        return;
-    }
+    // Просто показываем сообщение
+    alert(`Отлично! Упражнения для Модуля ${completedModuleNumber} пройдены. Возвращайтесь в чат-бот за новыми уроками!`);
+
+    // Закрываем Mini App, чтобы пользователь вернулся в чат
+    Telegram.WebApp.close();
+}
 
     const userId = Telegram.WebApp.initDataUnsafe.user.id.toString();
     const newUnlockedModule = completedModuleNumber + 1; // Открываем следующий модуль
