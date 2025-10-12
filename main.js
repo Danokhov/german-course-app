@@ -70,6 +70,7 @@ function showMainMenu(unlockedModule) {
 }
 
 // --- ОТКРЫТИЕ УПРАЖНЕНИЙ С TILDA ---
+// --- ОТКРЫТИЕ УПРАЖНЕНИЙ С TILDA (ПРОСТОЙ ПЕРЕХОД) ---
 function openModule(moduleNumber) {
     const link = moduleLinks[moduleNumber];
     if (!link) {
@@ -77,17 +78,8 @@ function openModule(moduleNumber) {
         return;
     }
 
-    const appContainer = document.getElementById('app');
-    // Заменяем содержимое на iframe, который загружает страницу Tilda
-    appContainer.innerHTML = `
-        <button id="backButton">← Назад к модулям</button>
-        <iframe src="${link}" style="width: 100%; height: 90vh; border: none;"></iframe>
-    `;
-
-    // Добавляем обработчик для кнопки "Назад"
-    document.getElementById('backButton').onclick = () => {
-        // Чтобы вернуться, просто перезапускаем приложение
-        // Это самый простой способ вернуться в исходное состояние
-        window.location.reload(); 
-    };
+    // Эта команда просто перенаправляет пользователя на страницу Tilda.
+    // Приложение закроется, и откроется страница в браузере Telegram.
+    window.location.href = link;
+}
 }
