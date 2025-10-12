@@ -82,4 +82,3 @@ function openModule(moduleNumber) {
     // Приложение закроется, и откроется страница в браузере Telegram.
     window.location.href = link;
 }
-}
